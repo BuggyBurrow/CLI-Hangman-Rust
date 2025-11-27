@@ -1,16 +1,28 @@
 use std::collections::HashSet;
 use std::io;
 
-fn main() {
-    println!("Welcome to Buggy Hangman!");
+// TODO
+// display hangman
+// win / lose conditions
+// play again option
 
+
+fn main() {
+    print!("{}[2J", 27 as char);
+    
     let mut game = Game::new("buggy".to_string());
+    
+    display_hangman(&game);
+    println!("Welcome to Buggy Hangman!\n");
 
     while game.state != GameState::GameOver {
+        
         display_word(&game);
         game.add_guess(prompt_letter());
-
-        println!("{:?}", game.guesses);
+        
+        print!("{}[2J", 27 as char);
+        display_hangman(&game);
+        display_incorrect_guesses(&game);
 
     }
 }
@@ -18,12 +30,33 @@ fn main() {
 fn display_word(game: &Game) {
     for letter in game.secret_word.chars() {
         if game.guesses.contains(&letter) {
-            print!("{letter}");
+            print!("{letter} ");
         } else {
             print!("_ ");
         }
     }
     println!("");
+}
+
+fn display_incorrect_guesses(game: &Game) {
+    print!("Incorrect letters: ");
+    for char in game.get_incorrect_guesses() {
+        print!("{char} ");
+    }
+    println!("");
+    println!("");
+}
+
+fn display_hangman(game: &Game) {
+    let incorrect_count = game.get_incorrect_guesses().len();
+    let head = ['😁', '🙂', '😥', '😧', '😨', '💀', '🪦'];
+    
+    println!("     {}", head[incorrect_count]);
+
+    println!("    body");
+    println!("    body");
+    println!("");
+
 }
 
 fn prompt_letter() -> char {
@@ -48,6 +81,15 @@ fn prompt_letter() -> char {
         }
     }
 }
+
+fn get_char_set(word: &str) -> HashSet<char> {
+    let mut char_set = HashSet::new();
+    for char in word.chars() {
+        char_set.insert(char);
+    }
+    char_set
+}
+
 
 #[derive(Debug, PartialEq, Eq)]
 enum GameState {
@@ -83,5 +125,9 @@ impl Game {
     
     fn add_guess(&mut self, letter: char) {
         self.guesses.insert(letter);
+    }
+
+    fn get_incorrect_guesses(&self) -> HashSet<char> {
+        &self.guesses - &get_char_set(&self.secret_word)
     }
 }
